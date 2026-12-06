@@ -95,20 +95,22 @@ jobs:
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
 
-      - name: Setup vcpkg
-        uses: lukka/run-vcpkg@v11
-        with:
-          vcpkgDirectory: '${{ github.workspace }}/vcpkg'
+      - name: Bootstrap vcpkg
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/microsoft/vcpkg.git "$env:RUNNER_TEMP/vcpkg"
+          & "$env:RUNNER_TEMP/vcpkg/bootstrap-vcpkg.bat" -disableMetrics
+          "VCPKG_ROOT=$env:RUNNER_TEMP/vcpkg" | Out-File -FilePath $env:GITHUB_ENV -Append
 
       - name: Install MSVC dependencies
         shell: pwsh
         run: |
-          .\\vcpkg\\vcpkg.exe install sdl2 sdl2-ttf assimp libpng --triplet x64-windows
+          & "$env:VCPKG_ROOT/vcpkg.exe" install sdl2 sdl2-ttf assimp libpng --triplet x64-windows
 
       - name: Configure MSVC Desktop
         shell: pwsh
         run: |
-          cmake -S windows/msvc-desktop -B build/msvc-desktop -A x64 -DCMAKE_TOOLCHAIN_FILE="$env:GITHUB_WORKSPACE/vcpkg/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows 2>&1 | Tee-Object msvc-desktop-configure.log
+          cmake -S windows/msvc-desktop -B build/msvc-desktop -A x64 -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows 2>&1 | Tee-Object msvc-desktop-configure.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Build MSVC Desktop
@@ -145,6 +147,14 @@ jobs:
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
 
+      - name: Install UWP C++ workload
+        shell: pwsh
+        run: |
+          $vsInstaller = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vs_installer.exe"
+          $vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          $proc = Start-Process -FilePath $vsInstaller -ArgumentList @("modify","--installPath",$vsPath,"--add","Microsoft.VisualStudio.Workload.Universal","--includeRecommended","--quiet","--wait","--norestart") -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { exit $proc.ExitCode }
+
       - name: Build UWP Windows package
         shell: pwsh
         run: |
@@ -179,6 +189,14 @@ jobs:
 
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
+
+      - name: Install UWP C++ workload
+        shell: pwsh
+        run: |
+          $vsInstaller = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vs_installer.exe"
+          $vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          $proc = Start-Process -FilePath $vsInstaller -ArgumentList @("modify","--installPath",$vsPath,"--add","Microsoft.VisualStudio.Workload.Universal","--includeRecommended","--quiet","--wait","--norestart") -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { exit $proc.ExitCode }
 
       - name: Build Xbox-targeted UWP package
         shell: pwsh
