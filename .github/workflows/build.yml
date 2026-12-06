@@ -139,7 +139,7 @@ jobs:
 
   uwp-windows:
     name: Build UWP Windows x64 APPX
-    runs-on: windows-latest
+    runs-on: windows-2022
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -147,19 +147,11 @@ jobs:
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
 
-      - name: Install UWP C++ workload
-        shell: pwsh
-        run: |
-          $vsInstaller = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vs_installer.exe"
-          $vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
-          $proc = Start-Process -FilePath $vsInstaller -ArgumentList @("modify","--installPath",$vsPath,"--add","Microsoft.VisualStudio.Workload.Universal","--includeRecommended","--quiet","--wait","--norestart") -Wait -PassThru
-          if ($proc.ExitCode -ne 0) { exit $proc.ExitCode }
-
       - name: Build UWP Windows package
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force artifacts/uwp-windows | Out-Null
-          msbuild windows/uwp-vs2026/OnyxSchoolUWP.sln /m /restore /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 /p:WindowsTargetPlatformVersion=10.0.26100.0 /p:AppxPackage=true /p:AppxPackageSigningEnabled=false /p:AppxBundle=Never "/p:AppxPackageDir=$((Resolve-Path artifacts/uwp-windows).Path)\\" 2>&1 | Tee-Object uwp-windows-build.log
+          msbuild windows/uwp-vs2026/OnyxSchoolUWP.sln /m /restore /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 /p:WindowsTargetPlatformVersion=10.0.22621.0 /p:AppxPackage=true /p:AppxPackageSigningEnabled=false /p:AppxBundle=Never "/p:AppxPackageDir=$((Resolve-Path artifacts/uwp-windows).Path)\\" 2>&1 | Tee-Object uwp-windows-build.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload UWP Windows APPX
@@ -182,7 +174,7 @@ jobs:
 
   uwp-xbox:
     name: Build UWP Xbox x64 APPX
-    runs-on: windows-latest
+    runs-on: windows-2022
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -190,19 +182,11 @@ jobs:
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
 
-      - name: Install UWP C++ workload
-        shell: pwsh
-        run: |
-          $vsInstaller = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vs_installer.exe"
-          $vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
-          $proc = Start-Process -FilePath $vsInstaller -ArgumentList @("modify","--installPath",$vsPath,"--add","Microsoft.VisualStudio.Workload.Universal","--includeRecommended","--quiet","--wait","--norestart") -Wait -PassThru
-          if ($proc.ExitCode -ne 0) { exit $proc.ExitCode }
-
       - name: Build Xbox-targeted UWP package
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force artifacts/uwp-xbox | Out-Null
-          msbuild windows/uwp-vs2026/OnyxSchoolUWP.sln /m /restore /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 /p:WindowsTargetPlatformVersion=10.0.26100.0 /p:OnyxXboxTarget=true /p:AppxPackage=true /p:AppxPackageSigningEnabled=false /p:AppxBundle=Never "/p:AppxPackageDir=$((Resolve-Path artifacts/uwp-xbox).Path)\\" 2>&1 | Tee-Object uwp-xbox-build.log
+          msbuild windows/uwp-vs2026/OnyxSchoolUWP.sln /m /restore /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 /p:WindowsTargetPlatformVersion=10.0.22621.0 /p:OnyxXboxTarget=true /p:AppxPackage=true /p:AppxPackageSigningEnabled=false /p:AppxBundle=Never "/p:AppxPackageDir=$((Resolve-Path artifacts/uwp-xbox).Path)\\" 2>&1 | Tee-Object uwp-xbox-build.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload UWP Xbox APPX
