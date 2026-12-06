@@ -53,7 +53,8 @@ else()
 endif()
 
 if(WIN32)
-  target_link_libraries(OnyxSchool PRIVATE ws2_32 psapi)
+  target_link_libraries(OnyxSchool PRIVATE d3d11 d3d12 dxgi d3dcompiler ws2_32 psapi)
+  target_compile_definitions(OnyxSchool PRIVATE ONYX_HAS_D3D11=1 ONYX_HAS_D3D12=1)
   target_compile_definitions(OnyxSchool PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00)
 endif()
 
