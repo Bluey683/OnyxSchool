@@ -54,29 +54,18 @@ jobs:
   switch:
     name: Build Nintendo Switch NRO
     runs-on: ubuntu-24.04
+    container:
+      image: devkitpro/devkita64:latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Install devkitPro pacman
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y wget
-          wget https://apt.devkitpro.org/install-devkitpro-pacman
-          chmod +x install-devkitpro-pacman
-          sudo ./install-devkitpro-pacman
-
-      - name: Install Switch toolchain and Mesa portlibs
-        run: |
-          sudo dkp-pacman -Syu --noconfirm
-          sudo dkp-pacman -S --noconfirm switch-dev switch-mesa
 
       - name: Build Switch NRO
         run: |
           set -o pipefail
           export DEVKITPRO=/opt/devkitpro
           source "$DEVKITPRO/switchvars.sh"
-          make -C switch 2>&1 | tee switch-build.log
+          make -C switch -j2 2>&1 | tee switch-build.log
 
       - name: Upload Nintendo Switch NRO
         if: success()
