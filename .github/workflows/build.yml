@@ -153,26 +153,21 @@ jobs:
           $vsInstaller = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vs_installer.exe"
           $vsWhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
           if (!(Test-Path $vsInstaller)) { throw "Visual Studio Installer not found: $vsInstaller" }
-          $vsPath = & $vsWhere -latest -products * -property installationPath
+          $vsPath = (& $vsWhere -latest -products * -property installationPath | Select-Object -First 1).Trim()
           if (!$vsPath) { throw "Visual Studio installation path not found" }
           Write-Host "Modifying Visual Studio at $vsPath"
           $installLog = Join-Path $PWD "uwp-vs-install.log"
-          $installerArgs = @(
-            "modify", "--installPath", "`"$vsPath`"",
-            "--add", "Microsoft.VisualStudio.Workload.Universal",
-            "--add", "Microsoft.VisualStudio.ComponentGroup.UWP.Support",
-            "--add", "Microsoft.VisualStudio.ComponentGroup.UWP.VC",
-            "--add", "Microsoft.VisualStudio.Component.Windows11SDK.22621",
-            "--includeRecommended", "--quiet", "--wait", "--norestart",
-            "--log", "`"$installLog`""
-          )
-          $installer = Start-Process -FilePath $vsInstaller -ArgumentList ($installerArgs -join " ") -Wait -PassThru
-          if ($installer.ExitCode -ne 0) { throw "Visual Studio Installer exited with code $($installer.ExitCode). See $installLog" }
+          Start-Transcript -Path $installLog -Force
+          try {
+            & $vsInstaller modify --installPath $vsPath --add Microsoft.VisualStudio.Workload.Universal --add Microsoft.VisualStudio.ComponentGroup.UWP.Support --add Microsoft.VisualStudio.ComponentGroup.UWP.VC --add Microsoft.VisualStudio.Component.Windows11SDK.22621 --includeRecommended --quiet --wait --norestart
+            $installerExit = $LASTEXITCODE
+          }
+          finally { Stop-Transcript }
+          if ($installerExit -notin @(0, 3010)) { throw "Visual Studio Installer exited with code $installerExit. See $installLog" }
           $targets = Join-Path $vsPath "MSBuild\Microsoft\VC\v170\Microsoft.Cpp.WindowsApp.targets"
           if (!(Test-Path $targets)) {
-            Write-Host "UWP C++ targets not installed. Visual Studio components:"
-            & $vsWhere -latest -products * -property installationPath
-            if (Test-Path $installLog) { Get-Content $installLog -Tail 80 }
+            Write-Host "UWP C++ targets not installed. Installed Visual Studio instance: $vsPath"
+            Get-Content $installLog -Tail 100
             throw "Missing $targets after Visual Studio component installation"
           }
           Write-Host "Verified UWP C++ targets: $targets"
@@ -199,7 +194,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: OnyxSchool-UWP-Windows-logs
-          path: uwp-windows-build.log
+          path: |
+            uwp-windows-build.log
+            uwp-vs-install.log
           if-no-files-found: ignore
 
   uwp-xbox:
@@ -218,26 +215,21 @@ jobs:
           $vsInstaller = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vs_installer.exe"
           $vsWhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
           if (!(Test-Path $vsInstaller)) { throw "Visual Studio Installer not found: $vsInstaller" }
-          $vsPath = & $vsWhere -latest -products * -property installationPath
+          $vsPath = (& $vsWhere -latest -products * -property installationPath | Select-Object -First 1).Trim()
           if (!$vsPath) { throw "Visual Studio installation path not found" }
           Write-Host "Modifying Visual Studio at $vsPath"
           $installLog = Join-Path $PWD "uwp-vs-install.log"
-          $installerArgs = @(
-            "modify", "--installPath", "`"$vsPath`"",
-            "--add", "Microsoft.VisualStudio.Workload.Universal",
-            "--add", "Microsoft.VisualStudio.ComponentGroup.UWP.Support",
-            "--add", "Microsoft.VisualStudio.ComponentGroup.UWP.VC",
-            "--add", "Microsoft.VisualStudio.Component.Windows11SDK.22621",
-            "--includeRecommended", "--quiet", "--wait", "--norestart",
-            "--log", "`"$installLog`""
-          )
-          $installer = Start-Process -FilePath $vsInstaller -ArgumentList ($installerArgs -join " ") -Wait -PassThru
-          if ($installer.ExitCode -ne 0) { throw "Visual Studio Installer exited with code $($installer.ExitCode). See $installLog" }
+          Start-Transcript -Path $installLog -Force
+          try {
+            & $vsInstaller modify --installPath $vsPath --add Microsoft.VisualStudio.Workload.Universal --add Microsoft.VisualStudio.ComponentGroup.UWP.Support --add Microsoft.VisualStudio.ComponentGroup.UWP.VC --add Microsoft.VisualStudio.Component.Windows11SDK.22621 --includeRecommended --quiet --wait --norestart
+            $installerExit = $LASTEXITCODE
+          }
+          finally { Stop-Transcript }
+          if ($installerExit -notin @(0, 3010)) { throw "Visual Studio Installer exited with code $installerExit. See $installLog" }
           $targets = Join-Path $vsPath "MSBuild\Microsoft\VC\v170\Microsoft.Cpp.WindowsApp.targets"
           if (!(Test-Path $targets)) {
-            Write-Host "UWP C++ targets not installed. Visual Studio components:"
-            & $vsWhere -latest -products * -property installationPath
-            if (Test-Path $installLog) { Get-Content $installLog -Tail 80 }
+            Write-Host "UWP C++ targets not installed. Installed Visual Studio instance: $vsPath"
+            Get-Content $installLog -Tail 100
             throw "Missing $targets after Visual Studio component installation"
           }
           Write-Host "Verified UWP C++ targets: $targets"
@@ -264,7 +256,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: OnyxSchool-UWP-Xbox-logs
-          path: uwp-xbox-build.log
+          path: |
+            uwp-xbox-build.log
+            uwp-vs-install.log
           if-no-files-found: ignore
 
   windows:
