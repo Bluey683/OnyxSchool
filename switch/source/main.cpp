@@ -462,7 +462,13 @@ void loadProgress() {
     std::ifstream f("sdmc:/switch/OnyxSchool/progress.txt"); std::string line;
     while(std::getline(f,line)) {
         if(line.rfind("tutorial=",0)==0) tutorialDone=line.substr(9)=="1";
-        else if(line.rfind("visited=",0)==0) { try { roomsVisited=std::max(0,std::min(20,std::stoi(line.substr(8)))); } catch(...) {} }
+        else if(line.rfind("visited=",0)==0) {
+            // Avoid std::stoi/try-catch: devkitA64 builds with -fno-exceptions.
+            const char* value=line.c_str()+8;
+            char* end=nullptr;
+            const long parsed=std::strtol(value,&end,10);
+            if(end!=value && *end=='\\0') roomsVisited=static_cast<int>(std::max(0L,std::min(20L,parsed)));
+        }
     }
 }
 void startGame() {
