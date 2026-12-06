@@ -24,6 +24,10 @@ target_link_libraries(OnyxSchool PRIVATE
   OpenGL::GL
   ws2_32
   psapi
+  d3d11
+  d3d12
+  dxgi
+  d3dcompiler
 )
 
 if(TARGET SDL2_ttf::SDL2_ttf)
@@ -61,6 +65,8 @@ target_compile_definitions(OnyxSchool PRIVATE
   WIN32_LEAN_AND_MEAN
   NOMINMAX
   _WIN32_WINNT=0x0A00
+  ONYX_HAS_D3D11=1
+  ONYX_HAS_D3D12=1
 )
 if(MSVC)
   target_compile_options(OnyxSchool PRIVATE /W4 /permissive- /EHsc /utf-8)
