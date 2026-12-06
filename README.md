@@ -1,1 +1,36 @@
-# OnyxSchool
+# Onyx School — Linux, Nintendo Switch 3D, WSL1 and Windows
+
+This archive contains separate platform builds. The platform-specific graphics APIs are not interchangeable; each target has its own build and rendering entry point.
+
+## Targets
+
+| Folder | Target | Renderer / toolchain |
+|---|---|---|
+| `linux/` | Debian/Linux + ChromeOS Linux | SDL2 + desktop OpenGL 2.1, GCC/CMake |
+| `linux/` | WSL1 | Same Linux game; build helper plus external Windows X11 server and software OpenGL (llvmpipe) |
+| `switch/` | Nintendo Switch homebrew `.nro` | Native EGL + OpenGL ES 2.0 via `switch-mesa`, libnx/devkitA64 |
+| `windows/desktop-mingw/` | Windows desktop `.exe` | SDL2 + OpenGL, MinGW-w64/MSYS2 |
+| `windows/msvc-desktop/` | Windows desktop `.exe` | SDL2 + OpenGL, MSVC v145 / Visual Studio 2026 / vcpkg |
+| `windows/uwp-vs2026/` | Windows UWP package | Native Direct3D 11 bring-up, MSVC v145 / Windows SDK |
+
+## Nintendo Switch 3D update
+
+The Switch target is no longer the old SDL 2D polygon corridor. `switch/source/main.cpp` now sets up an EGL window surface using libnx's default `NWindow`, creates an OpenGL ES 2.0 context, uploads cube/sphere meshes to GPU vertex buffers, draws a perspective 3D corridor/classroom with a depth buffer, and renders rounded student fallback characters, desks, chairs, doors and 20 exploration markers. Input comes from libnx `PadState`. Install `switch-dev` and `switch-mesa` through devkitPro; see `switch/README.md`.
+
+This is a true 3D Switch prototype, but it is not yet a full feature-parity port of the complete Linux campus. Imported character assets/animations, LAN, four-player multiplayer and dynamic 20-room streaming remain later work. Actual `.nro` compilation and device testing require the user's devkitPro install and homebrew-compatible Switch.
+
+## WSL1 support and limits
+
+`linux/build_wsl1.sh` configures a WSL1 compatibility build and suppresses optional Vulkan detection. `linux/run_wsl1.sh` uses SDL2's X11 path with software OpenGL. **WSL1 does not support WSLg**, so it needs a separate Windows X server (such as VcXsrv/Xming); performance may be limited. Microsoft documents the integrated Linux GUI path as WSL2-only: https://learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps
+
+## Windows / MSVC
+
+- For standard desktop Windows builds, see `windows/msvc-desktop/README.md`. It uses CMake's `Visual Studio 18 2026` generator, MSVC v145 and vcpkg. CMake 4.2+ is needed for this generator.
+- For UWP/AppX, see `windows/uwp-vs2026/README.md`. It is a distinct native D3D11 base project. It has not yet absorbed the full desktop gameplay source.
+- MinGW stays available in `windows/desktop-mingw/` for desktop `.exe` builds, not UWP.
+
+## Validation status
+
+- Switch C++ source passed a syntax-only check against local API stubs, but this does not replace a link using actual devkitA64/switch-mesa or a runtime test on Switch.
+- WSL1 scripts and CMake settings were added; this container is not running WSL1 and has no external X server, so GUI runtime cannot be validated here.
+- MSVC/vcpkg project files and build script were added; this Linux container has no Windows SDK/MSBuild/MSVC, so no Windows `.exe`, UWP `.appx` or `.msix` was built here.
