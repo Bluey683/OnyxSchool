@@ -2,6 +2,7 @@
 #include "App.h"
 #include <wrl/client.h>
 #include <d3d11_4.h>
+#include <d3d12.h>
 #include <dxgi1_3.h>
 #include <d3dcompiler.h>
 #include <DirectXMath.h>
@@ -126,6 +127,14 @@ struct Renderer {
         HRESULT hr=D3D11CreateDevice(nullptr,D3D_DRIVER_TYPE_HARDWARE,nullptr,D3D11_CREATE_DEVICE_BGRA_SUPPORT,
             levels,ARRAYSIZE(levels),D3D11_SDK_VERSION,device.ReleaseAndGetAddressOf(),&selected,context.ReleaseAndGetAddressOf());
         checkHr(hr,L"D3D11CreateDevice failed");
+        // Probe native D3D12 support on the same hardware adapter. The current
+        // UWP scene renderer remains D3D11 until its complete pipeline is ported.
+        ComPtr<ID3D12Device> d3d12Probe;
+        const HRESULT d3d12Status = D3D12CreateDevice(nullptr,D3D_FEATURE_LEVEL_11_0,
+            IID_PPV_ARGS(d3d12Probe.ReleaseAndGetAddressOf()));
+        OutputDebugStringW(SUCCEEDED(d3d12Status)
+            ? L"[OnyxSchool] UWP: Direct3D 12 device available; active scene renderer: Direct3D 11.\\n"
+            : L"[OnyxSchool] UWP: Direct3D 12 unavailable; using Direct3D 11.\\n");
         ComPtr<IDXGIDevice> dxgiDevice; ComPtr<IDXGIAdapter> adapter; ComPtr<IDXGIFactory2> factory;
         hr=device.As(&dxgiDevice);
         if(SUCCEEDED(hr)) hr=dxgiDevice->GetAdapter(adapter.ReleaseAndGetAddressOf());
