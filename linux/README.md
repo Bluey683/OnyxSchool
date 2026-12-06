@@ -42,6 +42,27 @@ Se o servidor X11 estiver escutando em outro endereço/display, ajuste `DISPLAY`
 - OpenGL é solicitado por software (llvmpipe) para melhorar a compatibilidade; não há promessa de aceleração de GPU no WSL1.
 - O projeto não usa WSLg, que é recurso do WSL2.
 
+## Executar a versão Windows com Wine
+
+Também é possível iniciar o executável Win32/MinGW no Linux usando Wine. Isso não converte o jogo para Linux: ele continua sendo o binário Windows.
+
+No Debian/Ubuntu:
+
+```bash
+sudo dpkg --add-architecture i386
+sudo apt update
+sudo apt install wine wine64
+```
+
+Baixe o artefato `OnyxSchool-Windows-x64` da execução do GitHub Actions e extraia o `.exe` junto com as DLLs do pacote. Execute:
+
+```bash
+bash linux/run_windows_wine.sh /caminho/para/OnyxSchool.exe
+```
+
+O primeiro início cria o prefixo Wine em `~/.local/share/onyxschool-wine`. Para usar outro prefixo, defina `WINEPREFIX=/caminho/do/prefixo`. A versão Windows precisa das DLLs de runtime SDL2 ao lado do executável ou no caminho do Wine; o suporte gráfico OpenGL depende do driver e da configuração Wine do sistema.
+
+
 ## Limitações gráficas
 
 Esta versão ainda usa SDL2 + OpenGL 2.1 fixo no Linux. A opção Vulkan é apenas detecção/diagnóstico no protótipo desktop; não é um renderizador Vulkan ativo. O renderizador 3D do Nintendo Switch é uma implementação separada EGL + OpenGL ES 2.0. O alvo UWP usa D3D11 separado.
