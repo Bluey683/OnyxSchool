@@ -3,6 +3,8 @@ ifeq ($(strip $(DEVKITPRO)),)
 $(error DEVKITPRO is not set. Run: export DEVKITPRO=/opt/devkitpro)
 endif
 
+include $(DEVKITPRO)/libnx/switch_rules
+
 TARGET      := OnyxSchool
 BUILD       := build
 SOURCES     := source
