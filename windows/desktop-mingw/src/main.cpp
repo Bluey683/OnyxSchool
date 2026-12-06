@@ -1,5 +1,11 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_opengl.h>
+#ifdef _WIN32
+#include <d3d11.h>
+#include <d3d12.h>
+#include <dxgi1_6.h>
+#include <wrl/client.h>
+#endif
 #if ONYX_HAS_TTF
 #include <SDL2/SDL_ttf.h>
 #endif
