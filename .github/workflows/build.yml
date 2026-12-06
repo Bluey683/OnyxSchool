@@ -51,6 +51,49 @@ jobs:
             linux-build.log
           if-no-files-found: ignore
 
+  switch:
+    name: Build Nintendo Switch NRO
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install devkitPro pacman
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y wget
+          wget https://apt.devkitpro.org/install-devkitpro-pacman
+          chmod +x install-devkitpro-pacman
+          sudo ./install-devkitpro-pacman
+
+      - name: Install Switch toolchain and Mesa portlibs
+        run: |
+          sudo dkp-pacman -Syu --noconfirm
+          sudo dkp-pacman -S --noconfirm switch-dev switch-mesa
+
+      - name: Build Switch NRO
+        run: |
+          set -o pipefail
+          export DEVKITPRO=/opt/devkitpro
+          source "$DEVKITPRO/switchvars.sh"
+          make -C switch 2>&1 | tee switch-build.log
+
+      - name: Upload Nintendo Switch NRO
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: OnyxSchool-Nintendo-Switch
+          path: switch/OnyxSchool.nro
+          if-no-files-found: error
+
+      - name: Upload Switch build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: OnyxSchool-Switch-logs
+          path: switch-build.log
+          if-no-files-found: ignore
+
   windows:
     name: Build Windows EXE
     runs-on: windows-latest
