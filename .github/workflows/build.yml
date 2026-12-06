@@ -270,12 +270,21 @@ jobs:
           set -euo pipefail
           cmake --build build/windows --parallel 2>&1 | tee windows-build.log
 
+      - name: Bundle SDL2 runtime for Wine
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          test -f /mingw64/bin/SDL2.dll
+          cp /mingw64/bin/SDL2.dll build/windows/SDL2.dll
+
       - name: Upload Windows EXE
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: OnyxSchool-Windows-x64
-          path: build/windows/OnyxSchool.exe
+          path: |
+            build/windows/OnyxSchool.exe
+            build/windows/SDL2.dll
           if-no-files-found: error
 
       - name: Upload Windows logs
