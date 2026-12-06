@@ -32,19 +32,15 @@ export VPATH   := $(foreach dir,$(SOURCES),$(CURDIR)/$(dir)) $(foreach dir,$(DAT
 export DEPSDIR := $(CURDIR)/$(BUILD)
 
 CFILES   := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))
-CPPFILES := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.cpp)))
+# Explicit source list avoids wildcard discovery failing in the Actions runner.
+ifeq ($(wildcard $(CURDIR)/source/main.cpp),)
+$(error Required source file is missing: $(CURDIR)/source/main.cpp)
+endif
+CPPFILES := main.cpp
 SFILES   := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.s)))
 BINFILES := $(foreach dir,$(DATA),$(notdir $(wildcard $(dir)/*.*)))
 
-ifeq ($(strip $(CPPFILES)),)
-$(error No C++ sources found under $(SOURCES); expected source/main.cpp)
-endif
-
-ifeq ($(strip $(CPPFILES)),)
-export LD := $(CC)
-else
 export LD := $(CXX)
-endif
 
 export OFILES_BIN := $(addsuffix .o,$(BINFILES))
 export OFILES_SRC := $(CPPFILES:.cpp=.o) $(CFILES:.c=.o) $(SFILES:.s=.o)
