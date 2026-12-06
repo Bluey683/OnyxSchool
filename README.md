@@ -13,7 +13,7 @@ This archive contains separate platform builds. The platform-specific graphics A
 | `ios/` | iOS app | Not yet buildable: Xcode project and iOS GLES port are not present |
 | `windows/desktop-mingw/` | Windows desktop `.exe` | SDL2 + OpenGL, MinGW-w64/MSYS2 |
 | `windows/msvc-desktop/` | Windows desktop `.exe` | SDL2 + OpenGL, MSVC v145 / Visual Studio 2026 / vcpkg |
-| `windows/uwp-vs2026/` | Windows UWP package | Native Direct3D 11 bring-up, MSVC v145 / Windows SDK |
+| `windows/uwp-vs2026/` | Windows UWP `.appx` | Native Direct3D 11 bring-up, MSBuild / Windows SDK |
 
 ## Nintendo Switch 3D update
 
@@ -28,14 +28,14 @@ The GitHub Actions workflow now installs devkitPro (`switch-dev` + `switch-mesa`
 ## Windows / MSVC
 
 - For standard desktop Windows builds, see `windows/msvc-desktop/README.md`. It uses CMake's `Visual Studio 18 2026` generator, MSVC v145 and vcpkg. CMake 4.2+ is needed for this generator.
-- For UWP/AppX, see `windows/uwp-vs2026/README.md`. It is a distinct native D3D11 base project. It has not yet absorbed the full desktop gameplay source.
+- For UWP/AppX, see `windows/uwp-vs2026/README.md`. GitHub Actions now has separate Windows UWP and Xbox-targeted UWP package jobs. `Package.Xbox.appxmanifest` selects the `Windows.Xbox` device family for the Xbox package. These are distinct native D3D11 bring-up builds; neither has yet absorbed the full desktop gameplay source. Xbox deployment still requires a compatible Xbox Developer Mode console and package signing/trust setup.
 - MinGW stays available in `windows/desktop-mingw/` for desktop `.exe` builds, not UWP.
 
 ## Validation status
 
 - Switch C++ source passed a syntax-only check against local API stubs, but this does not replace a link using actual devkitA64/switch-mesa or a runtime test on Switch.
 - WSL1 scripts and CMake settings were added; this container is not running WSL1 and has no external X server, so GUI runtime cannot be validated here.
-- MSVC/vcpkg project files and build script were added; this Linux container has no Windows SDK/MSBuild/MSVC, so no Windows `.exe`, UWP `.appx` or `.msix` was built here.
+- MSVC/vcpkg and UWP Windows/Xbox GitHub Actions jobs are configured. Their `.exe`/`.appx` artifacts are produced only if the hosted Windows runner has the required Visual Studio C++/UWP components and the builds pass; check the Actions run and uploaded artifacts.
 
 ## Android and iOS status
 
