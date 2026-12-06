@@ -156,8 +156,26 @@ jobs:
           $vsPath = & $vsWhere -latest -products * -property installationPath
           if (!$vsPath) { throw "Visual Studio installation path not found" }
           Write-Host "Modifying Visual Studio at $vsPath"
-          & $vsInstaller modify --installPath "$vsPath" --add Microsoft.VisualStudio.Workload.Universal --add Microsoft.VisualStudio.ComponentGroup.UWP.Support --add Microsoft.VisualStudio.ComponentGroup.UWP.VC --add Microsoft.VisualStudio.Component.Windows11SDK.22621 --quiet --wait --norestart
-          if ($LASTEXITCODE -ne 0) { throw "Visual Studio Installer exited with code $LASTEXITCODE" }
+          $installLog = Join-Path $PWD "uwp-vs-install.log"
+          $installerArgs = @(
+            "modify", "--installPath", "`"$vsPath`"",
+            "--add", "Microsoft.VisualStudio.Workload.Universal",
+            "--add", "Microsoft.VisualStudio.ComponentGroup.UWP.Support",
+            "--add", "Microsoft.VisualStudio.ComponentGroup.UWP.VC",
+            "--add", "Microsoft.VisualStudio.Component.Windows11SDK.22621",
+            "--includeRecommended", "--quiet", "--wait", "--norestart",
+            "--log", "`"$installLog`""
+          )
+          $installer = Start-Process -FilePath $vsInstaller -ArgumentList ($installerArgs -join " ") -Wait -PassThru
+          if ($installer.ExitCode -ne 0) { throw "Visual Studio Installer exited with code $($installer.ExitCode). See $installLog" }
+          $targets = Join-Path $vsPath "MSBuild\Microsoft\VC\v170\Microsoft.Cpp.WindowsApp.targets"
+          if (!(Test-Path $targets)) {
+            Write-Host "UWP C++ targets not installed. Visual Studio components:"
+            & $vsWhere -latest -products * -property installationPath
+            if (Test-Path $installLog) { Get-Content $installLog -Tail 80 }
+            throw "Missing $targets after Visual Studio component installation"
+          }
+          Write-Host "Verified UWP C++ targets: $targets"
 
       - name: Build UWP Windows package
         shell: pwsh
@@ -203,8 +221,26 @@ jobs:
           $vsPath = & $vsWhere -latest -products * -property installationPath
           if (!$vsPath) { throw "Visual Studio installation path not found" }
           Write-Host "Modifying Visual Studio at $vsPath"
-          & $vsInstaller modify --installPath "$vsPath" --add Microsoft.VisualStudio.Workload.Universal --add Microsoft.VisualStudio.ComponentGroup.UWP.Support --add Microsoft.VisualStudio.ComponentGroup.UWP.VC --add Microsoft.VisualStudio.Component.Windows11SDK.22621 --quiet --wait --norestart
-          if ($LASTEXITCODE -ne 0) { throw "Visual Studio Installer exited with code $LASTEXITCODE" }
+          $installLog = Join-Path $PWD "uwp-vs-install.log"
+          $installerArgs = @(
+            "modify", "--installPath", "`"$vsPath`"",
+            "--add", "Microsoft.VisualStudio.Workload.Universal",
+            "--add", "Microsoft.VisualStudio.ComponentGroup.UWP.Support",
+            "--add", "Microsoft.VisualStudio.ComponentGroup.UWP.VC",
+            "--add", "Microsoft.VisualStudio.Component.Windows11SDK.22621",
+            "--includeRecommended", "--quiet", "--wait", "--norestart",
+            "--log", "`"$installLog`""
+          )
+          $installer = Start-Process -FilePath $vsInstaller -ArgumentList ($installerArgs -join " ") -Wait -PassThru
+          if ($installer.ExitCode -ne 0) { throw "Visual Studio Installer exited with code $($installer.ExitCode). See $installLog" }
+          $targets = Join-Path $vsPath "MSBuild\Microsoft\VC\v170\Microsoft.Cpp.WindowsApp.targets"
+          if (!(Test-Path $targets)) {
+            Write-Host "UWP C++ targets not installed. Visual Studio components:"
+            & $vsWhere -latest -products * -property installationPath
+            if (Test-Path $installLog) { Get-Content $installLog -Tail 80 }
+            throw "Missing $targets after Visual Studio component installation"
+          }
+          Write-Host "Verified UWP C++ targets: $targets"
 
       - name: Build Xbox-targeted UWP package
         shell: pwsh
