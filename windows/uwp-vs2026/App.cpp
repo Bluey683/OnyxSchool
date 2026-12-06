@@ -146,12 +146,12 @@ struct Renderer {
             device.Reset(); context.Reset();
             hr=createDevice(D3D_DRIVER_TYPE_WARP,levelsWithout11_1,ARRAYSIZE(levelsWithout11_1));
             OutputDebugStringW(SUCCEEDED(hr)
-                ? L"[OnyxSchool] D3D11: hardware device unavailable; using WARP software adapter.\\n"
-                : L"[OnyxSchool] D3D11: hardware and WARP device creation failed.\\n");
+                ? L"[OnyxSchool] D3D11: hardware device unavailable; using WARP software adapter.\n"
+                : L"[OnyxSchool] D3D11: hardware and WARP device creation failed.\n");
         }
         checkHr(hr,L"D3D11CreateDevice failed (hardware and WARP)");
         wchar_t featureLevelMessage[128]{};
-        swprintf_s(featureLevelMessage,L"[OnyxSchool] D3D11 feature level: 0x%04X\\n",static_cast<unsigned>(selected));
+        swprintf_s(featureLevelMessage,L"[OnyxSchool] D3D11 feature level: 0x%04X\n",static_cast<unsigned>(selected));
         OutputDebugStringW(featureLevelMessage);
         // Probe native D3D12 support on the same hardware adapter. The current
         // UWP scene renderer remains D3D11 until its complete pipeline is ported.
@@ -159,8 +159,8 @@ struct Renderer {
         const HRESULT d3d12Status = D3D12CreateDevice(nullptr,D3D_FEATURE_LEVEL_11_0,
             IID_PPV_ARGS(d3d12Probe.ReleaseAndGetAddressOf()));
         OutputDebugStringW(SUCCEEDED(d3d12Status)
-            ? L"[OnyxSchool] UWP: Direct3D 12 device available; active scene renderer: Direct3D 11.\\n"
-            : L"[OnyxSchool] UWP: Direct3D 12 unavailable; using Direct3D 11.\\n");
+            ? L"[OnyxSchool] UWP: Direct3D 12 device available; active scene renderer: Direct3D 11.\n"
+            : L"[OnyxSchool] UWP: Direct3D 12 unavailable; using Direct3D 11.\n");
         ComPtr<IDXGIDevice> dxgiDevice; ComPtr<IDXGIAdapter> adapter; ComPtr<IDXGIFactory2> factory;
         hr=device.As(&dxgiDevice);
         if(SUCCEEDED(hr)) hr=dxgiDevice->GetAdapter(adapter.ReleaseAndGetAddressOf());
