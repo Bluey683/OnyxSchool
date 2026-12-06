@@ -64,7 +64,8 @@
     <ClInclude Include="App.h" />
   </ItemGroup>
   <ItemGroup>
-    <AppxManifest Include="Package.appxmanifest" />
+    <AppxManifest Include="Package.appxmanifest" Condition="'$(OnyxXboxTarget)'!='true'" />
+    <AppxManifest Include="Package.Xbox.appxmanifest" Condition="'$(OnyxXboxTarget)'=='true'" />
     <Image Include="Assets\Square150x150Logo.png" />
     <Image Include="Assets\Square44x44Logo.png" />
     <Image Include="Assets\Wide310x150Logo.png" />
