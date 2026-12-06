@@ -5,9 +5,7 @@ ifeq ($(strip $(DEVKITPRO)),)
 $(error DEVKITPRO is not set. Run: export DEVKITPRO=/opt/devkitpro)
 endif
 
-TOPDIR ?= $(CURDIR)
-include $(DEVKITPRO)/libnx/switch_rules
-
+TOPDIR      ?= $(CURDIR)
 TARGET      := OnyxSchool
 BUILD       := build
 SOURCES     := source
@@ -27,3 +25,6 @@ all: $(TARGET).nro
 
 clean:
 	rm -rf $(BUILD) $(TARGET).elf $(TARGET).nro $(TARGET).nacp
+
+# Include rules after TARGET/SOURCES so switch_rules can discover source/main.cpp.
+include $(DEVKITPRO)/libnx/switch_rules
