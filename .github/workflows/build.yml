@@ -1,4 +1,4 @@
-name: OnyxSchool Multiplatform Build
+name: OnyxSchool Build and Upload
 
 on:
   push:
@@ -7,11 +7,13 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   linux:
-    name: Linux Build
+    name: Build Linux
     runs-on: ubuntu-24.04
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -19,18 +21,39 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake libsdl2-dev libgl1-mesa-dev
+          sudo apt-get install -y build-essential cmake pkg-config libsdl2-dev libsdl2-ttf-dev libgl1-mesa-dev
 
-      - name: Configure
-        run: cmake -S linux -B build/linux -DCMAKE_BUILD_TYPE=Release
+      - name: Configure Linux
+        run: |
+          set -o pipefail
+          cmake -S linux -B build/linux -DCMAKE_BUILD_TYPE=Release 2>&1 | tee linux-configure.log
 
-      - name: Build
-        run: cmake --build build/linux --parallel
+      - name: Build Linux
+        run: |
+          set -o pipefail
+          cmake --build build/linux --parallel 2>&1 | tee linux-build.log
+
+      - name: Upload Linux executable
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: OnyxSchool-Linux
+          path: build/linux/OnyxSchool
+          if-no-files-found: error
+
+      - name: Upload Linux logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: OnyxSchool-Linux-logs
+          path: |
+            linux-configure.log
+            linux-build.log
+          if-no-files-found: ignore
 
   windows:
-    name: Windows MinGW Build
+    name: Build Windows EXE
     runs-on: windows-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -44,12 +67,36 @@ jobs:
             mingw-w64-x86_64-gcc
             mingw-w64-x86_64-cmake
             mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-pkgconf
             mingw-w64-x86_64-SDL2
+            mingw-w64-x86_64-SDL2_ttf
 
-      - name: Configure
+      - name: Configure Windows
         shell: msys2 {0}
-        run: cmake -S windows/desktop-mingw -B build/windows -G Ninja -DCMAKE_BUILD_TYPE=Release
+        run: |
+          set -o pipefail
+          cmake -S windows/desktop-mingw -B build/windows -G Ninja -DCMAKE_BUILD_TYPE=Release 2>&1 | tee windows-configure.log
 
-      - name: Build
+      - name: Build Windows EXE
         shell: msys2 {0}
-        run: cmake --build build/windows --parallel
+        run: |
+          set -o pipefail
+          cmake --build build/windows --parallel 2>&1 | tee windows-build.log
+
+      - name: Upload Windows EXE
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: OnyxSchool-Windows-x64
+          path: build/windows/OnyxSchool.exe
+          if-no-files-found: error
+
+      - name: Upload Windows logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: OnyxSchool-Windows-logs
+          path: |
+            windows-configure.log
+            windows-build.log
+          if-no-files-found: ignore
