@@ -9,6 +9,8 @@ This archive contains separate platform builds. The platform-specific graphics A
 | `linux/` | Debian/Linux + ChromeOS Linux | SDL2 + desktop OpenGL 2.1, GCC/CMake |
 | `linux/` | WSL1 | Same Linux game; build helper plus external Windows X11 server and software OpenGL (llvmpipe) |
 | `switch/` | Nintendo Switch homebrew `.nro` | Native EGL + OpenGL ES 2.0 via `switch-mesa`, libnx/devkitA64 |
+| `android/` | Android APK | Not yet buildable: Android project/SDL2 GLES port is not present |
+| `ios/` | iOS app | Not yet buildable: Xcode project and iOS GLES port are not present |
 | `windows/desktop-mingw/` | Windows desktop `.exe` | SDL2 + OpenGL, MinGW-w64/MSYS2 |
 | `windows/msvc-desktop/` | Windows desktop `.exe` | SDL2 + OpenGL, MSVC v145 / Visual Studio 2026 / vcpkg |
 | `windows/uwp-vs2026/` | Windows UWP package | Native Direct3D 11 bring-up, MSVC v145 / Windows SDK |
@@ -17,7 +19,7 @@ This archive contains separate platform builds. The platform-specific graphics A
 
 The Switch target is no longer the old SDL 2D polygon corridor. `switch/source/main.cpp` now sets up an EGL window surface using libnx's default `NWindow`, creates an OpenGL ES 2.0 context, uploads cube/sphere meshes to GPU vertex buffers, draws a perspective 3D corridor/classroom with a depth buffer, and renders rounded student fallback characters, desks, chairs, doors and 20 exploration markers. Input comes from libnx `PadState`. Install `switch-dev` and `switch-mesa` through devkitPro; see `switch/README.md`.
 
-This is a true 3D Switch prototype, but it is not yet a full feature-parity port of the complete Linux campus. Imported character assets/animations, LAN, four-player multiplayer and dynamic 20-room streaming remain later work. Actual `.nro` compilation and device testing require the user's devkitPro install and homebrew-compatible Switch.
+The GitHub Actions workflow now installs devkitPro (`switch-dev` + `switch-mesa`) and builds/uploads `switch/OnyxSchool.nro`. The Switch Makefile is included in `switch/Makefile`. This is a true 3D Switch prototype, but it is not yet a full feature-parity port of the complete Linux campus. Imported character assets/animations, LAN, four-player multiplayer and dynamic 20-room streaming remain later work. Actual `.nro` compilation and device testing require the user's devkitPro install and homebrew-compatible Switch.
 
 ## WSL1 support and limits
 
@@ -34,3 +36,7 @@ This is a true 3D Switch prototype, but it is not yet a full feature-parity port
 - Switch C++ source passed a syntax-only check against local API stubs, but this does not replace a link using actual devkitA64/switch-mesa or a runtime test on Switch.
 - WSL1 scripts and CMake settings were added; this container is not running WSL1 and has no external X server, so GUI runtime cannot be validated here.
 - MSVC/vcpkg project files and build script were added; this Linux container has no Windows SDK/MSBuild/MSVC, so no Windows `.exe`, UWP `.appx` or `.msix` was built here.
+
+## Android and iOS status
+
+Android APK and iOS app builds are not enabled yet. The repository currently has no Android Gradle project, Android native activity/SDL2 packaging, iOS Xcode project, or mobile-specific renderer. The existing desktop source uses desktop OpenGL and platform-specific code, while the Switch implementation is a separate libnx/EGL program. Simply adding Android/iOS runners would not produce valid apps. These targets need a mobile port (OpenGL ES renderer, touch controls, lifecycle handling and platform packaging) before CI can build APK/IPA artifacts.
