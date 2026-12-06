@@ -122,11 +122,37 @@ struct Renderer {
         auto bounds=window->Bounds;
         width=static_cast<uint32_t>(std::max(1.0f,bounds.Width));
         height=static_cast<uint32_t>(std::max(1.0f,bounds.Height));
-        const D3D_FEATURE_LEVEL levels[]={D3D_FEATURE_LEVEL_11_1,D3D_FEATURE_LEVEL_11_0,D3D_FEATURE_LEVEL_10_1,D3D_FEATURE_LEVEL_10_0};
+        const D3D_FEATURE_LEVEL levelsWith11_1[]={
+            D3D_FEATURE_LEVEL_11_1,D3D_FEATURE_LEVEL_11_0,
+            D3D_FEATURE_LEVEL_10_1,D3D_FEATURE_LEVEL_10_0
+        };
+        const D3D_FEATURE_LEVEL levelsWithout11_1[]={
+            D3D_FEATURE_LEVEL_11_0,D3D_FEATURE_LEVEL_10_1,D3D_FEATURE_LEVEL_10_0
+        };
         D3D_FEATURE_LEVEL selected{};
-        HRESULT hr=D3D11CreateDevice(nullptr,D3D_DRIVER_TYPE_HARDWARE,nullptr,D3D11_CREATE_DEVICE_BGRA_SUPPORT,
-            levels,ARRAYSIZE(levels),D3D11_SDK_VERSION,device.ReleaseAndGetAddressOf(),&selected,context.ReleaseAndGetAddressOf());
-        checkHr(hr,L"D3D11CreateDevice failed");
+        auto createDevice=[&](D3D_DRIVER_TYPE driver,const D3D_FEATURE_LEVEL* levels,UINT count) {
+            return D3D11CreateDevice(nullptr,driver,nullptr,D3D11_CREATE_DEVICE_BGRA_SUPPORT,
+                levels,count,D3D11_SDK_VERSION,device.ReleaseAndGetAddressOf(),
+                &selected,context.ReleaseAndGetAddressOf());
+        };
+        // Some Windows 10-era runtimes reject an explicit 11_1 request with
+        // E_INVALIDARG. Retry without 11_1 before falling back to WARP.
+        HRESULT hr=createDevice(D3D_DRIVER_TYPE_HARDWARE,levelsWith11_1,ARRAYSIZE(levelsWith11_1));
+        if(hr==E_INVALIDARG) {
+            device.Reset(); context.Reset();
+            hr=createDevice(D3D_DRIVER_TYPE_HARDWARE,levelsWithout11_1,ARRAYSIZE(levelsWithout11_1));
+        }
+        if(FAILED(hr)) {
+            device.Reset(); context.Reset();
+            hr=createDevice(D3D_DRIVER_TYPE_WARP,levelsWithout11_1,ARRAYSIZE(levelsWithout11_1));
+            OutputDebugStringW(SUCCEEDED(hr)
+                ? L"[OnyxSchool] D3D11: hardware device unavailable; using WARP software adapter.\\n"
+                : L"[OnyxSchool] D3D11: hardware and WARP device creation failed.\\n");
+        }
+        checkHr(hr,L"D3D11CreateDevice failed (hardware and WARP)");
+        wchar_t featureLevelMessage[128]{};
+        swprintf_s(featureLevelMessage,L"[OnyxSchool] D3D11 feature level: 0x%04X\\n",static_cast<unsigned>(selected));
+        OutputDebugStringW(featureLevelMessage);
         // Probe native D3D12 support on the same hardware adapter. The current
         // UWP scene renderer remains D3D11 until its complete pipeline is ported.
         ComPtr<ID3D12Device> d3d12Probe;
