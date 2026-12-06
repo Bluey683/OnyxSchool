@@ -156,7 +156,7 @@ jobs:
           $vsPath = & $vsWhere -latest -products * -property installationPath
           if (!$vsPath) { throw "Visual Studio installation path not found" }
           Write-Host "Modifying Visual Studio at $vsPath"
-          & $vsInstaller modify --installPath "$vsPath" --add Microsoft.VisualStudio.Workload.Universal --add Microsoft.VisualStudio.ComponentGroup.UWP.Support --add Microsoft.VisualStudio.ComponentGroup.UWP.VC.v143 --add Microsoft.VisualStudio.Component.Windows11SDK.22621 --quiet --wait --norestart
+          & $vsInstaller modify --installPath "$vsPath" --add Microsoft.VisualStudio.Workload.Universal --add Microsoft.VisualStudio.ComponentGroup.UWP.Support --add Microsoft.VisualStudio.ComponentGroup.UWP.VC --add Microsoft.VisualStudio.Component.Windows11SDK.22621 --quiet --wait --norestart
           if ($LASTEXITCODE -ne 0) { throw "Visual Studio Installer exited with code $LASTEXITCODE" }
 
       - name: Build UWP Windows package
@@ -203,7 +203,7 @@ jobs:
           $vsPath = & $vsWhere -latest -products * -property installationPath
           if (!$vsPath) { throw "Visual Studio installation path not found" }
           Write-Host "Modifying Visual Studio at $vsPath"
-          & $vsInstaller modify --installPath "$vsPath" --add Microsoft.VisualStudio.Workload.Universal --add Microsoft.VisualStudio.ComponentGroup.UWP.Support --add Microsoft.VisualStudio.ComponentGroup.UWP.VC.v143 --add Microsoft.VisualStudio.Component.Windows11SDK.22621 --quiet --wait --norestart
+          & $vsInstaller modify --installPath "$vsPath" --add Microsoft.VisualStudio.Workload.Universal --add Microsoft.VisualStudio.ComponentGroup.UWP.Support --add Microsoft.VisualStudio.ComponentGroup.UWP.VC --add Microsoft.VisualStudio.Component.Windows11SDK.22621 --quiet --wait --norestart
           if ($LASTEXITCODE -ne 0) { throw "Visual Studio Installer exited with code $LASTEXITCODE" }
 
       - name: Build Xbox-targeted UWP package
