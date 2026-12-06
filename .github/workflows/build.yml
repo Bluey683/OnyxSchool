@@ -97,16 +97,18 @@ jobs:
 
       - name: Setup vcpkg
         uses: lukka/run-vcpkg@v11
+        with:
+          vcpkgDirectory: '${{ github.workspace }}/vcpkg'
 
       - name: Install MSVC dependencies
         shell: pwsh
         run: |
-          vcpkg install --triplet x64-windows
+          .\\vcpkg\\vcpkg.exe install sdl2 sdl2-ttf assimp libpng --triplet x64-windows
 
       - name: Configure MSVC Desktop
         shell: pwsh
         run: |
-          cmake -S windows/msvc-desktop -B build/msvc-desktop -A x64 -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows 2>&1 | Tee-Object msvc-desktop-configure.log
+          cmake -S windows/msvc-desktop -B build/msvc-desktop -A x64 -DCMAKE_TOOLCHAIN_FILE="$env:GITHUB_WORKSPACE/vcpkg/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows 2>&1 | Tee-Object msvc-desktop-configure.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Build MSVC Desktop
