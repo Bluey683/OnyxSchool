@@ -147,6 +147,17 @@ jobs:
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
 
+      - name: Install UWP C++ components
+        shell: pwsh
+        run: |
+          $vsInstaller = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vs_installer.exe"
+          $vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          $logPath = Join-Path $env:RUNNER_TEMP "uwp-vs-install.log"
+          $installerArgs = @("modify","--installPath",$vsPath,"--add","Microsoft.VisualStudio.Workload.Universal","--add","Microsoft.VisualStudio.ComponentGroup.UWP.Support","--add","Microsoft.VisualStudio.ComponentGroup.UWP.VC.v143","--add","Microsoft.VisualStudio.Component.Windows11SDK.22621","--quiet","--wait","--norestart","--log",$logPath)
+          $proc = Start-Process -FilePath $vsInstaller -ArgumentList $installerArgs -Wait -PassThru
+          if (Test-Path $logPath) { Get-Content $logPath -Tail 100 }
+          if ($proc.ExitCode -ne 0) { exit $proc.ExitCode }
+
       - name: Build UWP Windows package
         shell: pwsh
         run: |
@@ -181,6 +192,17 @@ jobs:
 
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
+
+      - name: Install UWP C++ components
+        shell: pwsh
+        run: |
+          $vsInstaller = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vs_installer.exe"
+          $vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          $logPath = Join-Path $env:RUNNER_TEMP "uwp-vs-install.log"
+          $installerArgs = @("modify","--installPath",$vsPath,"--add","Microsoft.VisualStudio.Workload.Universal","--add","Microsoft.VisualStudio.ComponentGroup.UWP.Support","--add","Microsoft.VisualStudio.ComponentGroup.UWP.VC.v143","--add","Microsoft.VisualStudio.Component.Windows11SDK.22621","--quiet","--wait","--norestart","--log",$logPath)
+          $proc = Start-Process -FilePath $vsInstaller -ArgumentList $installerArgs -Wait -PassThru
+          if (Test-Path $logPath) { Get-Content $logPath -Tail 100 }
+          if ($proc.ExitCode -ne 0) { exit $proc.ExitCode }
 
       - name: Build Xbox-targeted UWP package
         shell: pwsh
