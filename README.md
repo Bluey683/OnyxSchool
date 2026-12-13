@@ -22,11 +22,9 @@ The Switch target is no longer the old SDL 2D polygon corridor. `switch/source/m
 
 The GitHub Actions workflow now installs devkitPro (`switch-dev` + `switch-mesa`) and builds/uploads `switch/OnyxSchool.nro`. The Switch Makefile is included in `switch/Makefile`. This is a true 3D Switch prototype, but it is not yet a full feature-parity port of the complete Linux campus. Imported character assets/animations, LAN, four-player multiplayer and dynamic 20-room streaming remain later work. Actual `.nro` compilation and device testing require the user's devkitPro install and homebrew-compatible Switch.
 
-## NVIDIA DLSS (planned integration)
+## NVIDIA DLSS 3 + DLSS 4.5 Multi Frame Generation 6X (planned integration)
 
-DLSS is an optional NVIDIA RTX upscaling feature, not a universal graphics backend. The current gameplay renderer is OpenGL 2.1 on desktop; therefore DLSS is **not active** in the current build. Linking DX12/Vulkan libraries or detecting an RTX GPU alone does not enable DLSS.
-
-See [docs/DLSS.md](docs/DLSS.md) for the integration plan and platform limits. The real implementation requires the NVIDIA Streamline/DLSS SDK, a supported Direct3D 12 or Vulkan rendering path, motion vectors, depth, exposure, render-resolution management, and validation on RTX hardware. Builds without the SDK must continue to work normally.
+The requested target is DLSS Super Resolution, DLSS 3 Frame Generation, and DLSS 4.5 Multi Frame Generation up to 6X. 6X is a frame-generation multiplier, not a product called DLSS 6; it is intended for supported GeForce RTX 50-series hardware. The current desktop gameplay renderer is still OpenGL 2.1, so none of these DLSS features are active in the current build. The next major step is porting the full Windows desktop renderer to Direct3D 12 and integrating NVIDIA Streamline, including correct depth/motion-vector inputs, swap-chain handling, Reflex, and runtime capability checks. See [docs/DLSS.md](docs/DLSS.md) for the compatibility matrix and implementation requirements. GTX 1080 and other unsupported GPUs must retain the native-rendering fallback. Builds without the NVIDIA SDK must continue to work normally.
 
 ## WSL1 support and limits
 
