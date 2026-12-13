@@ -21,6 +21,7 @@
 #include <fstream>
 #include <sstream>
 #include <cstring>
+#include <cctype>
 #include <chrono>
 #include <map>
 #ifdef _WIN32
@@ -91,6 +92,7 @@ static float fps = 0.0f;
 static unsigned int fpsFrames = 0;
 static Uint64 fpsLastTime = 0;
 static std::string gpuReport = "GPU verification has not run yet. Press G in the main menu.";
+static std::string gpuUpgradeAdvice = "Run GPU verification to check graphics compatibility.";
 static std::string status = "ONYX SCHOOL";
 struct RemotePlayer { std::string name; float x=0.f, z=0.f; };
 #ifdef _WIN32
@@ -878,6 +880,23 @@ static void verifyGPU() {
     gpuReport += " | renderer: "; gpuReport += renderer ? reinterpret_cast<const char*>(renderer) : "unknown";
     gpuReport += " | version: "; gpuReport += version ? reinterpret_cast<const char*>(version) : "unknown";
     gpuReport += " | OpenGL 2.1: ";
+    std::string detectedGpu = renderer ? reinterpret_cast<const char*>(renderer) : "";
+    std::transform(detectedGpu.begin(), detectedGpu.end(), detectedGpu.begin(),
+        [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    if (detectedGpu.find("intel") != std::string::npos &&
+        (detectedGpu.find("gma") != std::string::npos || detectedGpu.find("graphics media accelerator") != std::string::npos)) {
+        gpuUpgradeAdvice = "LEGACY INTEL GMA DETECTED: test mode only; upgrade GPU recommended. DLSS unsupported.";
+        gpuReport += " | GPU class: legacy Intel GMA; DLSS: NOT SUPPORTED; upgrade recommended";
+    } else if (detectedGpu.find("geforce gtx 1080") != std::string::npos) {
+        gpuUpgradeAdvice = "GTX 1080 detected: DLSS unsupported; use native rendering or FSR.";
+        gpuReport += " | GPU class: GTX 1080; DLSS: NOT SUPPORTED";
+    } else if (detectedGpu.find("geforce rtx 5090") != std::string::npos) {
+        gpuUpgradeAdvice = "RTX 5090 detected: DLSS-capable hardware; game integration is still required.";
+        gpuReport += " | GPU class: RTX 5090; DLSS hardware capable (integration required)";
+    } else {
+        gpuUpgradeAdvice = "GPU detected. Check driver support; DLSS requires supported RTX hardware and game integration.";
+        gpuReport += " | GPU class: check vendor/model for feature support";
+    }
     int major=0,minor=0;
     if (version) {
         std::sscanf(reinterpret_cast<const char*>(version), "%d.%d", &major, &minor);
@@ -954,6 +973,11 @@ static void showMenu() {
             drawOverlayText(ptBR()?"MODO DE DEPURACAO":"DEBUG MODE",x,y,{255,255,255,255});
             drawOverlayText("FPS="+std::to_string((int)fps)+"  XYZ="+std::to_string(playerX).substr(0,5)+", "+std::to_string(playerZ).substr(0,5),x,y+35,{255,225,135,255});
             drawOverlayText("7 collision overlay: "+std::string(debugEnabled?"ON":"OFF")+" | 8 main door: "+std::string(mainDoorOpen?"OPEN":"CLOSED"),x,y+68,{255,255,255,255});
+        } else if(screen==Screen::GPUInfo) {
+            drawOverlayText(ptBR()?"VERIFICACAO DA GPU":"GPU VERIFICATION",x,y,{255,255,255,255});
+            drawOverlayText(gpuUpgradeAdvice,x,y+42,{255,205,130,255});
+            drawOverlayText(ptBR()?"Detalhes completos no terminal":"Full hardware details in terminal",x,y+82,{200,220,255,255});
+            drawOverlayText(ptBR()?"ESC: voltar":"ESC: back",x,y+122,{200,220,255,255});
         } else {
             drawOverlayText(status,x,y,{255,255,255,255});
             drawOverlayText(ptBR()?"ESC: voltar":"ESC: back",x,y+40,{200,220,255,255});
