@@ -317,7 +317,7 @@ jobs:
           name: OnyxSchool-Windows-x64
           path: |
             build/windows/OnyxSchool.exe
-            build/windows/SDL2.dll
+            build/windows/*.dll
           if-no-files-found: error
 
       - name: Upload Windows logs
