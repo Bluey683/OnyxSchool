@@ -8,9 +8,10 @@ This archive contains separate platform builds. The platform-specific graphics A
 |---|---|---|
 | `linux/` | Debian/Linux + ChromeOS Linux | SDL2 + desktop OpenGL 2.1, GCC/CMake |
 | `linux/` | WSL1 | Same Linux game; build helper plus external Windows X11 server and software OpenGL (llvmpipe) |
+| `linux/` | macOS desktop | SDL2 + OpenGL (legacy compatibility profile), CMake, Homebrew dependencies |
 | `switch/` | Nintendo Switch homebrew `.nro` | Native EGL + OpenGL ES 2.0 via `switch-mesa`, libnx/devkitA64 |
-| `android/` | Android APK | Not yet buildable: Android project/SDL2 GLES port is not present |
-| `ios/` | iOS app | Not yet buildable: Xcode project and iOS GLES port are not present |
+| `android/` | Android | Mobile port specification; APK/gameplay build is not enabled until the GLES renderer and Android lifecycle are ported |
+| `ios/` | iOS / iPadOS | Mobile port specification; IPA/gameplay build is not enabled until the GLES renderer and UIKit lifecycle are ported |
 | `windows/desktop-mingw/` | Windows desktop `.exe` | SDL2 + OpenGL, MinGW-w64/MSYS2 |
 | `windows/msvc-desktop/` | Windows desktop `.exe` | SDL2 + OpenGL, MSVC v145 / Visual Studio 2026 / vcpkg |
 | `windows/uwp-vs2026/` | Windows UWP `.appx` | Native Direct3D 11 bring-up, MSBuild / Windows SDK |
@@ -37,6 +38,12 @@ The GitHub Actions workflow now installs devkitPro (`switch-dev` + `switch-mesa`
 - WSL1 scripts and CMake settings were added; this container is not running WSL1 and has no external X server, so GUI runtime cannot be validated here.
 - MSVC/vcpkg and UWP Windows/Xbox GitHub Actions jobs are configured. Their `.exe`/`.appx` artifacts are produced only if the hosted Windows runner has the required Visual Studio C++/UWP components and the builds pass; check the Actions run and uploaded artifacts.
 
-## Android and iOS status
+## macOS, Android and iOS
 
-Android APK and iOS app builds are not enabled yet. The repository currently has no Android Gradle project, Android native activity/SDL2 packaging, iOS Xcode project, or mobile-specific renderer. The existing desktop source uses desktop OpenGL and platform-specific code, while the Switch implementation is a separate libnx/EGL program. Simply adding Android/iOS runners would not produce valid apps. These targets need a mobile port (OpenGL ES renderer, touch controls, lifecycle handling and platform packaging) before CI can build APK/IPA artifacts.
+### macOS desktop
+
+The macOS CI target builds the existing SDL2 desktop game from `linux/` using Homebrew SDL2/SDL2_ttf and CMake. It uses the macOS OpenGL compatibility path; Apple has deprecated OpenGL, so a future Metal renderer is recommended. This target is a desktop build, not an iOS build.
+
+### Android and iOS / iPadOS
+
+Platform targets are documented under `android/README.md` and `ios/README.md`. The complete gameplay port is **not yet buildable** on either mobile OS: the current desktop game uses desktop OpenGL and POSIX/Linux-specific APIs, while the Switch GLES2 renderer depends on libnx and cannot be compiled as a mobile app unchanged. The next required work is a shared OpenGL ES 2/3 renderer layer, touch UI, app lifecycle/resume handling, mobile-safe persistence/networking, and native packaging. CI must not publish placeholder APK/IPA files as if they contained the game.
