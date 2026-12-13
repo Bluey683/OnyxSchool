@@ -142,12 +142,37 @@ jobs:
           cmake --build build/msvc-desktop --config Release --parallel 2>&1 | Tee-Object msvc-desktop-build.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Upload Windows Desktop EXE
+      - name: Bundle MSVC runtime DLLs
+        shell: pwsh
+        run: |
+          $runtimeDir = "build/msvc-desktop/vcpkg_installed/x64-windows/bin"
+          $outputDir = "build/msvc-desktop/Release"
+          if (!(Test-Path $runtimeDir)) {
+            throw "vcpkg runtime directory not found: $runtimeDir"
+          }
+          New-Item -ItemType Directory -Force $outputDir | Out-Null
+          $dlls = Get-ChildItem -Path $runtimeDir -Filter "*.dll" -File
+          if (!$dlls) { throw "No runtime DLLs found in $runtimeDir" }
+          Copy-Item -Path $dlls.FullName -Destination $outputDir -Force
+          $required = @("SDL2.dll", "SDL2_ttf.dll", "libpng16.dll")
+          foreach ($name in $required) {
+            if (!(Test-Path (Join-Path $outputDir $name))) {
+              Write-Warning "Expected runtime DLL not found under exact name: $name"
+            }
+          }
+          $assimp = Get-ChildItem -Path $outputDir -Filter "assimp-vc*-mt.dll" -File
+          if (!$assimp) { throw "Assimp runtime DLL (assimp-vc*-mt.dll) was not bundled." }
+          Write-Host "Bundled MSVC runtime DLLs:"
+          Get-ChildItem -Path $outputDir -Filter "*.dll" | Select-Object Name, Length | Format-Table -AutoSize
+
+      - name: Upload Windows Desktop EXE and DLLs
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: OnyxSchool-Windows-MSVC-x64
-          path: build/msvc-desktop/Release/OnyxSchool.exe
+          path: |
+            build/msvc-desktop/Release/OnyxSchool.exe
+            build/msvc-desktop/Release/*.dll
           if-no-files-found: error
 
       - name: Upload MSVC Desktop logs
