@@ -51,6 +51,29 @@ jobs:
             linux-build.log
           if-no-files-found: ignore
 
+  macos:
+    name: Build macOS Desktop
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install SDL2 dependencies
+        run: brew install sdl2 sdl2_ttf
+
+      - name: Configure macOS
+        run: cmake -S linux -B build/macos -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build macOS
+        run: cmake --build build/macos --parallel 2
+
+      - name: Upload macOS executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: OnyxSchool-macOS
+          path: build/macos/OnyxSchool
+          if-no-files-found: error
+
   switch:
     name: Build Nintendo Switch NRO
     runs-on: ubuntu-24.04
